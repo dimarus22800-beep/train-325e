@@ -29,7 +29,14 @@ def fetch(url: str) -> str:
         "Accept": "text/html,application/xhtml+xml",
     })
     with urllib.request.urlopen(req, timeout=45) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+        raw = resp.read()
+
+    # Заголовок сервера врёт: страница в cp1251, хотя заявлена utf-8.
+    # Поэтому определяем кодировку по содержимому, а не по заголовку.
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("cp1251", errors="replace")
 
 
 def parse_stops(page: str):
