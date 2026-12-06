@@ -32,6 +32,18 @@
   .panel{max-width:820px;margin:0 auto;padding:0 16px 10px;color:var(--dim);font-size:13px}
   .panel .item{padding:4px 0;border-bottom:1px dashed #232838}
   .panel .item b{color:var(--txt)}
+  .ics-link{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#1b2230;color:var(--txt);text-decoration:none;font-size:14px}
+  .ics-link:hover{border-color:var(--acc)}
+  .iosnote{max-width:820px;margin:0 auto;padding:0 16px 10px;color:var(--dim);font-size:13px;line-height:1.5}
+  @media (max-width:560px){
+    body{font-size:14px}
+    .bellbar{flex-wrap:wrap;gap:8px}
+    .bellbar button,.ics-link{padding:10px 12px;font-size:13px}
+    .head{padding:11px 12px;gap:8px}
+    .name{font-size:15px}
+    main{padding:10px 12px}
+    .controls{padding:10px 12px}
+  }
   .row.clickable{cursor:pointer}
   .head{display:flex;gap:12px;align-items:baseline;padding:13px 15px}
   .num{color:var(--dim);font-size:13px;min-width:26px;font-variant-numeric:tabular-nums}
@@ -68,8 +80,10 @@
 
 <div class="bellbar">
   <button id="btnNotif">🔔 Включить уведомления</button>
+  <a class="ics-link" id="icsLink" href="train325e.ics" download>📅 Добавить в календарь</a>
   <span class="st" id="notifState">уведомления выключены</span>
 </div>
+<div class="iosnote" id="iosNote" style="display:none"></div>
 <div class="panel" id="panel"></div>
 
 <main>
@@ -283,6 +297,20 @@ document.getElementById('btnNotif').addEventListener('click', askNotif);
 document.getElementById('btnNotif').addEventListener('dblclick', () => showToast('Тест уведомления', 'Если вы это видите — уведомления работают.', 'demo'));
 
 updateNotifUI();
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+if (isIOS) {
+  document.getElementById('btnNotif').style.display = 'none';
+  document.getElementById('notifState').textContent = '';
+  const n = document.getElementById('iosNote');
+  n.style.display = 'block';
+  n.innerHTML = '<b>iPhone:</b> браузерные уведомления тут работают только пока открыта эта вкладка, ' +
+    'а после закрытия Safari — не приходят вообще. Надёжный путь — кнопка <b>«📅 Добавить в календарь»</b>: ' +
+    '26 событий с напоминаниями встанут в Календарь и будут срабатывать без интернета и VPN.';
+}
+
 renderPanel();
 checkEvents();
 setInterval(() => { tick(); checkEvents(); renderPanel(); }, 20000);
